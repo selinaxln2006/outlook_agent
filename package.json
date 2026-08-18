@@ -1,0 +1,27 @@
+{
+  "name": "outlook-mail-agent",
+  "version": "1.0.0",
+  "description": "Outlook 邮件审查 Agent — 侧边栏重要邮件摘要 + 自动清理不重要邮件",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "cleanup": "node scripts/auto-cleanup.mjs"
+  },
+  "dependencies": {
+    "@azure/msal-browser": "^3.10.0",
+    "@microsoft/microsoft-graph-client": "^3.0.7",
+    "@microsoft/office-js": "^1.0.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/office-js": "^1.0.379",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@vitejs/plugin-react": "^4.2.0",
+    "typescript": "^5.3.0",
+    "vite": "^5.0.0"
+  }
+}

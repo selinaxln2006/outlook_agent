@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>邮件审查 Agent — 预览</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    font-size: 13px;
+    background: #e8e7e6;
+    color: #323130;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  .outlook-sim {
+    display: flex;
+    width: 100%;
+    max-width: 900px;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    min-height: 600px;
+  }
+
+  .outlook-main {
+    flex: 1;
+    background: #faf9f8;
+    border-right: 1px solid #edebe9;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .outlook-main-content { text-align: center; color: #a19f9d; }
+  .outlook-main-content h3 { font-size: 14px; margin-bottom: 8px; color: #605e5c; }
+  .outlook-main-content p { font-size: 12px; }
+  .outlook-logo { font-size: 48px; margin-bottom: 16px; }
+
+  .sidebar {
+    width: 360px;
+    background: #faf9f8;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: #fff;
+    border-bottom: 1px solid #edebe9;
+  }
+
+  .app-title { font-size: 15px; font-weight: 600; }
+  .header-right { display: flex; gap: 4px; }
+
+  .btn-icon {
+    background: transparent;
+    border: none;
+    color: #605e5c;
+    padding: 6px 8px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .btn-icon:hover { background: #f3f2f1; }
+
+  .user-bar {
+    padding: 6px 12px;
+    background: #f3f2f1;
+    border-bottom: 1px solid #edebe9;
+  }
+  .user-email { font-size: 11px; color: #605e5c; }
+
+  .tab-bar { display: flex; background: #fff; border-bottom: 1px solid #edebe9; }
+
+  .tab {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 500;
+    color: #605e5c;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .tab.active { color: #0078d4; border-bottom-color: #0078d4; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #edebe9;
+    color: #605e5c;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .badge-critical { background: #d13438; color: #fff; }
+
+  .app-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    max-height: 520px;
+  }
+
+  .summary-section {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #edebe9;
+    margin-bottom: 12px;
+  }
+
+  .section-critical { border-color: #f1c1c5; }
+  .section-important { border-color: #f5d8b0; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid #edebe9;
+  }
+
+  .section-critical .section-header { background: #fde7e9; }
+  .section-important .section-header { background: #fef0e4; }
+  .section-normal .section-header { background: #e0f2f1; }
+
+  .section-header h2 { font-size: 13px; font-weight: 600; }
+
+  .section-count {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 11px;
+    background: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    color: #605e5c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .summary-item { border-bottom: 1px solid #f3f2f1; }
+  .summary-item:last-child { border-bottom: none; }
+
+  .summary-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 12px;
+    cursor: pointer;
+  }
+  .summary-item-header:hover { background: #faf9f8; }
+
+  .summary-item-title {
+    font-size: 12px;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .unread-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #0078d4; flex-shrink: 0; margin-top: 5px;
+  }
+
+  .summary-sender { font-size: 10px; color: #a19f9d; white-space: nowrap; margin-left: 8px; }
+
+  .summary-detail { padding: 8px 12px 12px; background: #faf9f8; }
+  .summary-text { font-size: 11px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 8px; font-family: inherit; }
+  .btn-link { color: #0078d4; text-decoration: none; font-size: 12px; }
+
+  .mail-card {
+    display: flex;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid #edebe9;
+    margin-bottom: 6px;
+    transition: box-shadow 0.15s;
+  }
+
+  .mail-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .mail-card.unread { border-left: 3px solid #0078d4; }
+
+  .mail-card-priority {
+    width: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mail-card-body { flex: 1; padding: 8px 10px; min-width: 0; }
+  .mail-card-top { display: flex; justify-content: space-between; margin-bottom: 2px; }
+  .mail-sender { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+  .mail-date { font-size: 10px; color: #a19f9d; }
+  .mail-subject { font-size: 12px; font-weight: 500; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mail-preview { font-size: 11px; color: #a19f9d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+  .mail-tags { display: flex; gap: 4px; }
+  .tag { padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; background: #f3f2f1; color: #605e5c; }
+
+  .settings-section {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid #edebe9;
+    margin-bottom: 12px;
+  }
+
+  .settings-section h3 { font-size: 13px; margin-bottom: 10px; }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+  .setting-row label { font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .setting-hint { font-size: 10px; color: #a19f9d; margin-bottom: 6px; }
+  .input-number, select { padding: 4px 8px; border: 1px solid #edebe9; border-radius: 4px; font-size: 12px; font-family: inherit; }
+  .input-number { width: 60px; }
+  .input-textarea { width: 100%; padding: 8px; border: 1px solid #edebe9; border-radius: 4px; font-size: 11px; font-family: "Consolas", monospace; resize: vertical; line-height: 1.5; }
+
+  .btn { border: none; border-radius: 6px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .btn-primary { background: #0078d4; color: #fff; }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-block { width: 100%; }
+
+  .cleanup-info { font-size: 12px; color: #605e5c; margin-bottom: 8px; }
+  .cleanup-result { margin-top: 8px; font-size: 11px; color: #038387; background: #e0f2f1; padding: 6px 10px; border-radius: 4px; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #c8c6c4; border-radius: 3px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .preview-label {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    background: #0078d4;
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+<div class="preview-label">侧边栏预览（模拟数据）</div>
+
+<div class="outlook-sim">
+  <div class="outlook-main">
+    <div class="outlook-main-content">
+      <div class="outlook-logo">📧</div>
+      <h3>Outlook 邮件区域</h3>
+      <p>实际使用时这里显示 Outlook 邮箱<br>右侧为 Agent 侧边栏</p>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <header class="app-header">
+      <span class="app-title">🧭 邮件审查</span>
+      <div class="header-right">
+        <button class="btn-icon">🔄</button>
+        <button class="btn-icon">⏏</button>
+      </div>
+    </header>
+
+    <div class="user-bar">
+      <span class="user-email">e1484071@u.nus.edu</span>
+    </div>
+
+    <nav class="tab-bar">
+      <button class="tab active" onclick="switchTab('summary')">
+        核心摘要 <span class="badge badge-critical">3</span>
+      </button>
+      <button class="tab" onclick="switchTab('all')">
+        全部邮件 <span class="badge">12</span>
+      </button>
+      <button class="tab" onclick="switchTab('settings')">
+        设置
+      </button>
+    </nav>
+
+    <main class="app-content">
+      <div class="view active" id="view-summary">
+        <div class="summary-section section-critical">
+          <div class="section-header">
+            <h2>🔴 需要立即关注</h2>
+            <span class="section-count">2</span>
+          </div>
+          <div class="summary-item" onclick="toggleDetail(this)">
+            <div class="summary-item-header">
+              <div class="summary-item-title">
+                <span class="unread-dot"></span>
+                MA2104 Midterm Examination — Date Confirmation Required
+              </div>
+              <span class="summary-sender">Prof. Tan</span>
+            </div>
+            <div class="summary-detail" style="display:none">
+              <div class="summary-text">📌 MA2104 Midterm Examination — Date Confirmation Required
+👤 Prof. Tan &lt;matan@nus.edu.sg&gt;
+🕐 2026/8/14 14:32
+📎 含附件
+
+Dear students, the midterm examination for MA2104 has been scheduled for August 22. Please confirm your attendance by filling out the attached form before August 18. If you have scheduling conflicts, contact me immediately.</div>
+              <a href="#" class="btn-link">在 Outlook 中打开 →</a>
+            </div>
+          </div>
+          <div class="summary-item" onclick="toggleDetail(this)">
+            <div class="summary-item-header">
+              <div class="summary-item-title">
+                <span class="unread-dot"></span>
+                WorldQuant Consultant — Your IQC Invitation
+              </div>
+              <span class="summary-sender">WQ Brain</span>
+            </div>
+            <div class="summary-detail" style="display:none">
+              <div class="summary-text">📌 WorldQuant Consultant — Your IQC Invitation
+👤 WQ Brain Team &lt;brain@worldquant.com&gt;
+🕐 2026/8/14 11:05
+
+Congratulations on achieving Consultant status! You are invited to the International Quant Championship (IQC) 2026. Registration closes August 20.</div>
+              <a href="#" class="btn-link">在 Outlook 中打开 →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-section section-important">
+          <div class="section-header">
+            <h2>🟠 重要邮件</h2>
+            <span class="section-count">1</span>
+          </div>
+          <div class="summary-item" onclick="toggleDetail(this)">
+            <div class="summary-item-header">
+              <div class="summary-item-title">
+                <span class="unread-dot"></span>
+                Internship Application — DRW Trading Singapore
+              </div>
+              <span class="summary-sender">DRW HR</span>
+            </div>
+            <div class="summary-detail" style="display:none">
+              <div class="summary-text">📌 Internship Application — DRW Trading Singapore
+👤 DRW Recruitment &lt;careers@drw.com&gt;
+🕐 2026/8/13 16:48
+
+Thank you for your application to the Quantitative Research Intern position. We would like to schedule a first-round interview. Please let us know your availability for next week (Aug 19-23).</div>
+              <a href="#" class="btn-link">在 Outlook 中打开 →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-section section-normal">
+          <div class="section-header">
+            <h2>🧹 可清理邮件</h2>
+            <span class="section-count">6</span>
+          </div>
+          <div style="padding:10px 12px;font-size:11px;color:#605e5c;line-height:1.6">
+            6 封低优先级邮件（推广/社交/通知）已超过 7 天<br>将在下次自动清理时归档
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-all">
+        <a class="mail-card unread" href="#">
+          <div class="mail-card-priority" style="background:#fde7e9"><span>🔴</span></div>
+          <div class="mail-card-body">
+            <div class="mail-card-top"><span class="mail-sender">Prof. Tan</span><span class="mail-date">14:32</span></div>
+            <div class="mail-subject">MA2104 Midterm — Date Confirmation</div>
+            <div class="mail-preview">Dear students, the midterm examination for MA2104 has been...</div>
+            <div class="mail-tags"><span class="tag" style="color:#d13438;background:#fde7e9">紧急</span><span class="tag">学业</span><span class="tag">📎</span></div>
+          </div>
+        </a>
+        <a class="mail-card unread" href="#">
+          <div class="mail-card-priority" style="background:#fde7e9"><span>🔴</span></div>
+          <div class="mail-card-body">
+            <div class="mail-card-top"><span class="mail-sender">WQ Brain</span><span class="mail-date">11:05</span></div>
+            <div class="mail-subject">WorldQuant Consultant — IQC Invitation</div>
+            <div class="mail-preview">Congratulations on achieving Consultant status! You are...</div>
+            <div class="mail-tags"><span class="tag" style="color:#d13438;background:#fde7e9">紧急</span><span class="tag">求职</span></div>
+          </div>
+        </a>
+        <a class="mail-card unread" href="#">
+          <div class="mail-card-priority" style="background:#fef0e4"><span>🟠</span></div>
+          <div class="mail-card-body">
+            <div class="mail-card-top"><span class="mail-sender">DRW HR</span><span class="mail-date">昨天</span></div>
+            <div class="mail-subject">Internship Application — DRW Trading</div>
+            <div class="mail-preview">Thank you for your application to the Quantitative...</div>
+            <div class="mail-tags"><span class="tag" style="color:#ca5010;background:#fef0e4">重要</span><span class="tag">求职</span></div>
+          </div>
+        </a>
+        <a class="mail-card" href="#">
+          <div class="mail-card-priority" style="background:#e0f2f1"><span>🟢</span></div>
+          <div class="mail-card-body">
+            <div class="mail-card-top"><span class="mail-sender">NUS Registrar</span><span class="mail-date">昨天</span></div>
+            <div class="mail-subject">Semester 1 2026/27 Module Registration</div>
+            <div class="mail-preview">Module registration for Semester 1 will open on...</div>
+            <div class="mail-tags"><span class="tag" style="color:#038387;background:#e0f2f1">一般</span><span class="tag">学业</span></div>
+          </div>
+        </a>
+        <a class="mail-card" href="#">
+          <div class="mail-card-priority" style="background:#f3f2f1"><span>⚪</span></div>
+          <div class="mail-card-body">
+            <div class="mail-card-top"><span class="mail-sender">GitHub</span><span class="mail-date">2天前</span></div>
+            <div class="mail-subject">[shu-v1-ling] Your weekly digest</div>
+            <div class="mail-preview">Here's what happened on your repository this week...</div>
+            <div class="mail-tags"><span class="tag" style="color:#605e5c;background:#f3f2f1">低</span><span class="tag">社交</span></div>
+          </div>
+        </a>
+        <a class="mail-card" href="#">
+          <div class="mail-card-priority" style="background:#f3f2f1"><span>⚪</span></div>
+          <div class="mail-card-body">
+            <div class="mail-card-top"><span class="mail-sender">LinkedIn</span><span class="mail-date">3天前</span></div>
+            <div class="mail-subject">You appeared in 12 searches this week</div>
+            <div class="mail-preview">See who's searching for you and what they're looking...</div>
+            <div class="mail-tags"><span class="tag" style="color:#605e5c;background:#f3f2f1">低</span><span class="tag">社交</span></div>
+          </div>
+        </a>
+        <a class="mail-card" href="#">
+          <div class="mail-card-priority" style="background:#f3f2f1"><span>⚪</span></div>
+          <div class="mail-card-body">
+            <div class="mail-card-top"><span class="mail-sender">Shopee</span><span class="mail-date">5天前</span></div>
+            <div class="mail-subject">Mega Mall Sale — Up to 90% OFF!</div>
+            <div class="mail-preview">Don't miss our biggest sale of the year. Limited time...</div>
+            <div class="mail-tags"><span class="tag" style="color:#605e5c;background:#f3f2f1">低</span><span class="tag">推广</span></div>
+          </div>
+        </a>
+        <a class="mail-card" href="#">
+          <div class="mail-card-priority" style="background:#f3f2f1"><span>⚪</span></div>
+          <div class="mail-card-body">
+            <div class="mail-card-top"><span class="mail-sender">no-reply@numerai</span><span class="mail-date">6天前</span></div>
+            <div class="mail-subject">Round 1329 submission confirmed</div>
+            <div class="mail-preview">Your submission for Round 1329 has been received and...</div>
+            <div class="mail-tags"><span class="tag" style="color:#605e5c;background:#f3f2f1">低</span><span class="tag">通知</span></div>
+          </div>
+        </a>
+      </div>
+
+      <div class="view" id="view-settings">
+        <div class="settings-section">
+          <h3>🧹 邮件清理</h3>
+          <div class="setting-row"><label><input type="checkbox" checked> 启用自动清理</label></div>
+          <div class="setting-row"><label>低优先级邮件保留天数</label><input type="number" value="7" class="input-number"></div>
+          <div class="setting-row"><label>清理方式</label><select><option>归档（推荐）</option><option>永久删除</option></select></div>
+          <div class="setting-row"><label>每次清理最大数量</label><input type="number" value="50" class="input-number"></div>
+          <div class="cleanup-info">当前有 <strong>6</strong> 封邮件可清理</div>
+          <button class="btn btn-primary btn-block">立即清理</button>
+          <div class="cleanup-result">归档完成：成功 6 封，失败 0 封</div>
+        </div>
+        <div class="settings-section">
+          <h3>📌 重要发件人白名单</h3>
+          <p class="setting-hint">每行一个邮箱地址或域名</p>
+          <textarea class="input-textarea" rows="4">u.nus.edu
+nus.edu.sg
+e1484071@u.nus.edu
+worldquant.com</textarea>
+        </div>
+        <div class="settings-section">
+          <h3>🔑 重要关键词</h3>
+          <p class="setting-hint">命中关键词的邮件会被标记为重要</p>
+          <textarea class="input-textarea" rows="6">exam
+deadline
+interview
+offer
+application
+urgent
+action required</textarea>
+        </div>
+        <button class="btn btn-primary btn-block">保存设置</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['summary','all','settings'][i] === tab);
+  });
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+}
+
+function toggleDetail(el) {
+  const detail = el.querySelector('.summary-detail');
+  if (detail) detail.style.display = detail.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+</body>
+</html>
